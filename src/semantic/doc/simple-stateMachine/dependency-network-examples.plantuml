@@ -1,0 +1,80 @@
+@startuml simple-dependency-networks-example
+top to bottom direction
+skinparam linetype ortho
+
+' Dependency-Networks
+package "Dependency-Networks" as D{
+  object "forwardNetworkSetValue : StepDependencyNetwork" as fwSet {
+    networkState = forwardNetworkState
+    nodeTypeSteps = {[TotalCostNode]:
+      1. setValue}
+  }
+
+  object "forwardNetwork : StepDependencyNetwork" as fwNet {
+    networkState = forwardNetworkState
+    nodeTypeSteps = {[TotalCostNode]:
+      1. repeatNetworkForChildren
+      ReapeatNetworkForChildrenStep
+      2. attachChildrenTotal
+      3. evaluateRules}
+  }
+
+  object "backwardNetwork : StepDependencyNetwork" as bwNet {
+    networkState = backwardNetworkState
+    nodeTypeSteps = {[TotalCostNode]:
+      1. setValue
+      2. evaluateRules
+      3. distributeTotalOnChildrenBackwards
+      4. repeatNetworkForChildren}
+  }
+
+  object "forwardNetworkState" as fwNs
+  object "backwardNetworkState" as bwNs
+  
+  object "setValue : SetNewFieldValueStep" as setValue
+
+  object "repeatNetworkForChildren : ReapeatNetworkForChildrenStep" as repeatNetworkForChildren {
+    childrenTargetField = total
+  }
+  object "attachChildrenTotal : AggregateChildrenFieldStep" as attachChildrenTotal {
+    childSourceField = total
+    targetField = childrenTotal
+    operator = sum
+    allowedTypes = [TotalCostNode]
+    allowedChildTypes = [TotalCostNode]
+  }
+  object "distributeTotalOnChildrenBackwards : DistributeProportionalOnChildrenStep" as distributeTotalOnChildrenBackwards {
+    sourceField = total
+    childrenTargetField = total
+    nodeTypes = [TotalCostNode]
+    childTypes = [TotalCostNode]
+  }
+  object "evaluateRules : EvaluateRulesStep" as evaluateRules
+}
+
+fwSet --> fwNs
+fwNet --> fwNs
+bwNet --> bwNs
+
+fwSet -[hidden]right-> fwNet
+fwSet -[hidden]-> bwNet
+fwNet -[hidden]-> bwNet
+
+bwNet -[hidden]-> distributeTotalOnChildrenBackwards
+distributeTotalOnChildrenBackwards -[hidden]-> repeatNetworkForChildren
+distributeTotalOnChildrenBackwards -[hidden]-> setValue
+setValue -[hidden]-> evaluateRules
+setValue -[hidden]-> attachChildrenTotal
+
+' fwSet -[norank]-> setValue : 1
+
+' fwNet -[norank]-> repeatNetworkForChildren : 1
+' fwNet -[norank]-> attachChildrenTotal : 2
+' fwNet -[norank]-> evaluateRules : 3
+
+' bwNet -[norank]-> setValue : 1
+' bwNet -[norank]-> evaluateRules : 2
+' bwNet -[norank]-> distributeTotalOnChildrenBackwards : 3
+' bwNet -[norank]-> repeatNetworkForChildren : 4
+
+@enduml

@@ -1,0 +1,35 @@
+@startuml BuilderActivityDiagram
+title Sequence for using the builder-fluent-API
+
+partition "5. Doc-States (State-Machine)" {
+}
+
+partition "6. Doc" {
+  :new DocBuilder()
+  .startState(states.get(startStateId));
+  note left
+    needs: DocStates (5)
+  end note
+  repeat
+    :.nodeType(XNode)
+    .typeId(id)
+    .label(l)
+    .labels([...])?
+    .fields([...])?
+    .rules([...])?
+    .build();
+    note left
+      needs: NodeType-Classes (2)
+      labels are Objects of { id: field-id, label: string }
+    end note
+  repeat while (more instances of NodeTypes) is (yes) not (no)
+  :.build();
+}
+
+partition "7. using the Doc" {
+  :doc.setRoot(doc.convertCostNodeToDocNode(Node-Tree-Object));
+  :doc.updateTreeForFieldChange(doc, nodeId, field, value) -> for every node-change;
+}
+
+stop
+@enduml

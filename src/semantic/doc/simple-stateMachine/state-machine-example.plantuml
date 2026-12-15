@@ -1,0 +1,39 @@
+@startuml simple-state-machine-example
+
+top to bottom direction
+skinparam linetype ortho
+
+' State-Machine
+package "State-Machine" as S {
+  object "forward : DocState" as forward {
+    transitions = [forward-backward-transition]
+    dependencyNetworks: 
+    1. {"changedNode", forwardNetworkSetValue}
+    2. {"root", forwardNetwork}
+  }
+  object "backward : DocState" as backward {
+    transitions = [backward-forward-transition]
+    dependencyNetworks:
+    1. {"changedNode", backwardNetwork},
+    2. {"root", forwardNetwork}
+  }
+
+  object "forward-backward-transition : Transition" as t1 {
+    targetState = backward
+    condition = "(node: DocNode, field: FieldDefinition, value: number) => node.type.rules.some(
+      (rule) => rule.fieldId === field.id && rule.networkState === backwardNetworkState)"
+  }
+  object "backward-forward-transition : Transition" as t2 {
+    targetState = forward
+    condition = "(node: DocNode, field: FieldDefinition, value: number) => node.type.rules.every(
+    (rule) => rule.fieldId !== field.id) || !node.type.rules.some(
+    (rule) => rule.fieldId === field.id && rule.networkState === backwardNetworkState)"
+  }
+}
+
+forward --> t1
+t1 --> backward : targetState
+backward -[norank]-> t2
+t2 --> forward : targetState
+
+@enduml

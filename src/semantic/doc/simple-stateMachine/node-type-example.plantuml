@@ -1,0 +1,37 @@
+@startuml simple-node-type-example
+
+top to bottom direction
+skinparam linetype ortho
+
+' Node-Type & Rules
+package "Node-Type & Rules" as N{
+  object "title : TotalCostNode" as title {
+    fields = total, childrenTotal
+    allowedChildTypes = [TotalCostNode]
+    defaultRules = [total-forward, total-backward]
+  }
+
+  object "total-forward : Rule" as fwR {
+    targetField = "total"
+    calculation = "childrenTotal > 0 ? childrenTotal : total"
+    triggerField = ""
+    networkState = forwardNetworkState
+  }
+
+  object "total-backward : Rule" as bwR {
+    targetField = "total"
+    calculation = "total"
+    triggerField = ""
+    networkState = backwardNetworkState
+  }
+}
+
+object "forwardNetworkState" as fwNs
+object "backwardNetworkState" as bwNs
+
+title --> fwR : rule
+title --> bwR : rule
+fwR --> fwNs
+bwR --> bwNs
+
+@enduml

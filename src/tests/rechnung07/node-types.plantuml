@@ -1,0 +1,214 @@
+@startuml simplified-node-types-diagram
+
+top to bottom direction
+skinparam linetype ortho
+
+' Node-Type & Rules
+package "Node-Type & Rules" as N{
+  object "TotalCostNodeMwst19" as title {
+    fields = total, childrenTotal
+    allowedChildTypes = [TotalCostNodeMwst19, UnitCostNodeMwst19]
+    defaultRules = [total-forward, total-backward]
+  }
+
+  object "Nettosum" as nett {
+    fields = super.fields, Mwst19
+    allowedChildTypes = [TotalCostNodeMwst19, UnitCostNodeMwst19]
+    defaultRules = [total-forward, Mwst19-forward, total-backward]
+  }
+
+  object "Bruttosum" as brutt {
+    fields = super.fields, brutto
+    allowedChildTypes = [UnitCostNodeMwst19, LaborUnitCostMwst19]
+    defaultRules = [total-forward, brutto-forward, 
+    total-backward-onChangeOfBrutto, brutto-backward]
+  }
+
+  object "UnitCostNodeMwst19" as ucost {
+    fields = super.fields, count, unitCost, oldTotal, pricePerUnit
+    allowedChildTypes = [UnitCostNodeMwst19, LaborUnitCostMwst19]
+    defaultRules = [unitCost-forward, units-total-forward, pricePerUnit-forward, 
+    units-total-backward, unitCost-backward, pricePerUnit-backward]
+  }
+
+  object "LaborUnitCostMwst19" as lcost {
+    fields = super.fields
+    allowedChildTypes = [UnitCostNodeMwst19, LaborUnitCostMwst19]
+    defaultRules = [unitCost-forward, labor-total-forward, pricePerLabor-forward, 
+    labor-total-backward, laborCost-backward, pricePerLabor-backward]
+  }
+
+' Rules
+  object "unitCost-forward : Rule" as ucfwR {
+    targetField = "unitCost"
+    calculation = "childrenTotal > 0 ? childrenTotal : unitCost"
+    triggerField = ""
+    networkState = forwardNetworkState
+  }
+
+  object "units-total-forward : Rule" as utfwR {
+    targetField = "total"
+    calculation = "childrenTotal > 0 ? childrenTotal * count : count * unitCost"
+    triggerField = ""
+    networkState = forwardNetworkState
+  }
+
+  object "labor-total-forward : Rule" as ltfwR {
+    targetField = "total"
+    calculation = "childrenTotal > 0 ? childrenTotal * (count/60) : (count/60) * unitCost"
+    triggerField = ""
+    networkState = forwardNetworkState
+  }
+
+  object "pricePerUnit-forward : Rule" as ppufwR {
+    targetField = "pricePerUnit"
+    calculation = "count > 0 ? total / count : 0"
+    triggerField = ""
+    networkState = forwardNetworkState
+  }
+
+  object "pricePerLabor-forward : Rule" as pplfwR {
+    targetField = "pricePerUnit"
+    calculation = "count > 0 ? total / (count/60) : 0"
+    triggerField = ""
+    networkState = forwardNetworkState
+  }
+
+  object "units-total-backward : Rule" as utbwR {
+    targetField = "total"
+    calculation = "childrenTotal > 0 ? childrenTotal * count : count * unitCost"
+    triggerField = "unitCost"
+    networkState = backwardNetworkState
+  }
+
+  object "labor-total-backward : Rule" as ltbwR {
+    targetField = "total"
+    calculation = "childrenTotal > 0 ? childrenTotal * (count/60) : (count/60) * unitCost"
+    triggerField = "unitCost"
+    networkState = backwardNetworkState
+  }
+
+  object "unitCost-backward : Rule" as ucbwR {
+    targetField = "unitCost"
+    calculation = "childrenTotal > 0 ? unitCost * total / oldTotal : total / count"
+    triggerField = "total"
+    networkState = backwardNetworkState
+  }
+
+  object "laborCost-backward : Rule" as lcbwR {
+    targetField = "unitCost"
+    calculation = "childrenTotal > 0 ? unitCost * total / oldTotal : total / (count/60)"
+    triggerField = "total"
+    networkState = backwardNetworkState
+  }
+
+  object "pricePerUnit-backward : Rule" as ppubwR {
+    targetField = "pricePerUnit"
+    calculation = "count > 0 ? total / count : 0"
+    triggerField = ""
+    networkState = backwardNetworkState
+  }
+
+  object "pricePerLabor-backward : Rule" as pplbwR {
+    targetField = "pricePerUnit"
+    calculation = "count > 0 ? total / (count/60) : 0"
+    triggerField = ""
+    networkState = backwardNetworkState
+  }
+
+  object "brutto-forward : Rule" as bfwR {
+    targetField = "brutto"
+    calculation = "total * 1.19"
+    triggerField = ""
+    networkState = forwardNetworkState
+  }
+
+  object "total-backward-onChangeOfBrutto : Rule" as tbbwR {
+    targetField = "total"
+    calculation = "brutto / 1.19"
+    triggerField = "brutto"
+    networkState = backwardNetworkState
+  }
+
+  object "brutto-backward : Rule" as bbwR {
+    targetField = "brutto"
+    calculation = "brutto"
+    triggerField = ""
+    networkState = backwardNetworkState
+  }
+
+  object "Mwst19-forward : Rule" as MwsR {
+    targetField = "Mwst19"
+    calculation = "total * 0.19"
+    triggerField = ""
+    networkState = forwardNetworkState
+  }
+
+  object "total-forward : Rule" as fwR {
+    targetField = "total"
+    calculation = "childrenTotal > 0 ? childrenTotal : total"
+    triggerField = ""
+    networkState = forwardNetworkState
+  }
+
+  object "total-backward : Rule" as bwR {
+    targetField = "total"
+    calculation = "total"
+    triggerField = ""
+    networkState = backwardNetworkState
+  }
+}
+
+object "forwardNetworkState" as fwNs
+object "backwardNetworkState" as bwNs
+
+nett --> title : extends
+brutt --> title : extends
+ucost --> title : extends
+lcost --> ucost : extends
+
+title --> fwR : rule
+title --> bwR : rule
+
+nett --> fwR : rule
+nett --> MwsR : rule
+nett --> bwR : rule
+
+brutt --> fwR : rule
+brutt --> bfwR : rule
+brutt --> tbbwR : rule
+brutt --> bbwR : rule
+
+ucost --> ucfwR : rule
+ucost --> utfwR : rule
+ucost --> ppufwR : rule
+ucost --> utbwR : rule
+ucost --> ucbwR : rule
+ucost --> ppubwR : rule
+
+lcost --> ucfwR : rule
+lcost --> ltfwR : rule
+lcost --> pplfwR : rule
+lcost --> ltbwR : rule
+lcost --> lcbwR : rule
+lcost --> pplbwR : rule
+
+fwR --> fwNs
+bwR --> bwNs
+MwsR --> fwNs
+bfwR --> fwNs
+tbbwR --> bwNs
+bbwR --> bwNs
+ucfwR --> fwNs
+utfwR --> fwNs
+ppufwR --> fwNs
+utbwR --> bwNs
+ucbwR --> bwNs
+ppubwR --> bwNs
+ltfwR --> fwNs
+pplfwR --> fwNs
+ltbwR --> bwNs
+lcbwR --> bwNs
+pplbwR --> bwNs
+
+@enduml

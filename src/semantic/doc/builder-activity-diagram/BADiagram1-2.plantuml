@@ -1,0 +1,45 @@
+@startuml BuilderActivityDiagram
+title Sequence for using the builder-fluent-API
+start
+
+partition "1. create Network-States" {
+  repeat
+    :new NetworkStateBuilder()
+    .id(id)
+    .build();
+  repeat while (more Network-States?) is (yes) not (no)
+}
+
+partition "2. NodeType-Classes" {
+  repeat
+    :class extends NodeType;
+    repeat
+      :defaultFields += new FieldDefinitionBuilder()
+      .id(id)
+      .label(l)?
+      .build();
+    repeat while (more fields?) is (yes) not (no)
+    repeat
+      :defaultRules += new RuleBuilder()
+      .id(id)
+      .calculationRule(expression)
+      .targetFieldId(fieldId)
+      .forNetworkState(networkState)
+      .triggerOnChangeOfField(fieldId)?
+      .build();
+      note left
+        needs Network-States (1)
+      end note
+    repeat while (more rule) is (yes) not (no)
+    :static get allowedChildTypes()
+    -> permitted types of Child-Classes;
+    note right
+      ex.: TotalCostNode
+    end note
+  repeat while (more NodeType-Classes) is (yes) not (no)
+}
+
+partition "3. Step-Instances" {
+}
+
+@enduml

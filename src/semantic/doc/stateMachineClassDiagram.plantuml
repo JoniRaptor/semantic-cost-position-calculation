@@ -44,14 +44,13 @@ package "State-Machine" {
     class DocState {
         + id : string {readOnly}
         + dependencyNetworks : {startAt : "root" | "changedNode", network : StepDependencyNetwork
+        + transitions : Transition [] {readOnly}
+        --
+        + DocState(id : string)
+        + addNetwork(dependencyNetwork : {startAt : "root" | "changedNode", network : StepDependencyNetwork}) : void
+        + addTransition(transition : Transition) : void
+        + executeNetworks(doc : Doc, node : DocNode, field : FieldDefinition, value : number) : void
     }
-    [] {readOnly}
-    + transitions : Transition[] {readOnly}
-    --
-    + DocState(id : string)
-    + addNetwork(dependencyNetwork : {startAt : "root" | "changedNode", network : StepDependencyNetwork}) : void
-    + addTransition(transition : Transition) : void
-    + executeNetworks(doc : Doc, node : DocNode, field : FieldDefinition, value : number) : void
 }
 class Transition {
     + targetState : DocState {readOnly}
@@ -59,131 +58,130 @@ class Transition {
     --
     + Transition(targetState : DocState, condition: (node : DocNode, field : FieldDefinition, value : number) => boolean)
 }
-}
 
 ' Dependency-Networks
 package "Dependency-Networks" {
-class StepDependencyNetwork {
-    + nodeTypeSteps: Map<(typeof NodeType)[], NetworkStep[]> {readOnly}
-    + networkState : StepDependencyNetworkState {readOnly}
-    --
-    + StepDependencyNetwork(nodeTypeSteps: Map<(typeof NodeType)[], NetworkStep[]>, networkState : StepDependencyNetworkState)
-    + run(doc : Doc, node : DocNode, field : FieldDefinition, value : number) : void
-}
-class StepDependencyNetworkState {
-    + id : string {readOnly}
-    --
-    + StepDependencyNetworkState(id : string)
-}
-class NetworkStep {
-    + execute : (doc : Doc, node : DocNode, field : FieldDefinition, value : number, network? : StepDependencyNetwork) => void {readOnly}
-    --
-    + NetworkStep(execute: (doc : Doc, node : DocNode, field : FieldDefinition, value : number, network? : StepDependencyNetwork) => void)
-}
-enum Operator {
-    sum
-    min
-    max
-    count
-}
-class AggregateChildrenFieldStep extends NetworkStep {
-    - childSourceField : FieldDefinition
-    - targetField : FieldDefinition
-    - operator : Operator
-    - allowedTypes : (typeof NodeType)[]
-    - allowedChildTypes : (typeof NodeType)[]
-    --
-    + AggregateChildrenFieldStep(childSourceField : FieldDefinition, targetField : FieldDefinition, operator : Operator, allowedTypes : (typeof NodeType)[], allowedChildTypes : (typeof NodeType)[])
-}
-class AggregateChildrenFieldToParentStep extends NetworkStep {
-    - childSourceField : FieldDefinition
-    - parentTargetField : FieldDefinition
-    - operator : Operator
-    - allowedParentsTypes : (typeof NodeType)[]
-    - allowedChildrenTypes : (typeof NodeType)[]
-    --
-    + AggregateChildrenFieldToParentStep(childSourceField : FieldDefinition, parentTargetField : FieldDefinition, operator : Operator, allowedParentsTypes : (typeof NodeType)[], allowedChildrenTypes : (typeof NodeType)[])
-}
-class AttachFieldStep extends NetworkStep {
-    - sourceField : FieldDefinition
-    - targetField : FieldDefinition
-    - allowedTypes : (typeof NodeType)[]
-    --
-    + AttachFieldStep(sourceField : FieldDefinition, targetField : FieldDefinition, allowedTypes : (typeof NodeType)[])
-}
-class AttachParentFieldStep extends NetworkStep {
-    - parentSourceField : FieldDefinition
-    - targetField : FieldDefinition
-    - allowedTypes : (typeof NodeType)[]
-    - allowedParentTypes : (typeof NodeType)[]
-    --
-    + AttachParentFieldStep(parentSourceField : FieldDefinition, targetField : FieldDefinition, allowedTypes : (typeof NodeType)[], allowedParentTypes : (typeof NodeType)[])
-}
-class DistributeProportionalOnChildrenStep extends NetworkStep {
-    - sourceField : FieldDefinition
-    - childrenTargetField : FieldDefinition
-    - nodeTypes : (typeof NodeType)[]
-    - childTypes : (typeof NodeType)[]
-    --
-    + DistributeProportionalOnChildrenStep(sourceField : FieldDefinition, childrenTargetField : FieldDefinition, nodeTypes : (typeof NodeType)[], childTypes : (typeof NodeType)[])
-}
-class ZeroSubTreeStep extends NetworkStep {
-    - targetField : FieldDefinition
-    - types : (typeof NodeType)[]
-    --
-    + ZeroSubTreeStep(targetField : FieldDefinition, types : (typeof NodeType)[])
-}
-class EvaluateRulesStep extends NetworkStep {}
-class EvaluateParentRulesStep extends NetworkStep {}
-class SetNewFieldValueStep extends NetworkStep {}
-class ReapeatNetworkForChildrenStep extends NetworkStep {
-    - childrenTargetField : FieldDefinition
-    --
-    + ReapeatNetworkForChildrenStep(childrenTargetField : FieldDefinition)
-}
+    class StepDependencyNetwork {
+        + nodeTypeSteps: Map<(typeof NodeType)[], NetworkStep[]> {readOnly}
+        + networkState : StepDependencyNetworkState {readOnly}
+        --
+        + StepDependencyNetwork(nodeTypeSteps: Map<(typeof NodeType)[], NetworkStep[]>, networkState : StepDependencyNetworkState)
+        + run(doc : Doc, node : DocNode, field : FieldDefinition, value : number) : void
+    }
+    class StepDependencyNetworkState {
+        + id : string {readOnly}
+        --
+        + StepDependencyNetworkState(id : string)
+    }
+    class NetworkStep {
+        + execute : (doc : Doc, node : DocNode, field : FieldDefinition, value : number, network? : StepDependencyNetwork) => void {readOnly}
+        --
+        + NetworkStep(execute: (doc : Doc, node : DocNode, field : FieldDefinition, value : number, network? : StepDependencyNetwork) => void)
+    }
+    enum Operator {
+        sum
+        min
+        max
+        count
+    }
+    class AggregateChildrenFieldStep extends NetworkStep {
+        - childSourceField : FieldDefinition
+        - targetField : FieldDefinition
+        - operator : Operator
+        - allowedTypes : (typeof NodeType)[]
+        - allowedChildTypes : (typeof NodeType)[]
+        --
+        + AggregateChildrenFieldStep(childSourceField : FieldDefinition, targetField : FieldDefinition, operator : Operator, allowedTypes : (typeof NodeType)[], allowedChildTypes : (typeof NodeType)[])
+    }
+    class AggregateChildrenFieldToParentStep extends NetworkStep {
+        - childSourceField : FieldDefinition
+        - parentTargetField : FieldDefinition
+        - operator : Operator
+        - allowedParentsTypes : (typeof NodeType)[]
+        - allowedChildrenTypes : (typeof NodeType)[]
+        --
+        + AggregateChildrenFieldToParentStep(childSourceField : FieldDefinition, parentTargetField : FieldDefinition, operator : Operator, allowedParentsTypes : (typeof NodeType)[], allowedChildrenTypes : (typeof NodeType)[])
+    }
+    class AttachFieldStep extends NetworkStep {
+        - sourceField : FieldDefinition
+        - targetField : FieldDefinition
+        - allowedTypes : (typeof NodeType)[]
+        --
+        + AttachFieldStep(sourceField : FieldDefinition, targetField : FieldDefinition, allowedTypes : (typeof NodeType)[])
+    }
+    class AttachParentFieldStep extends NetworkStep {
+        - parentSourceField : FieldDefinition
+        - targetField : FieldDefinition
+        - allowedTypes : (typeof NodeType)[]
+        - allowedParentTypes : (typeof NodeType)[]
+        --
+        + AttachParentFieldStep(parentSourceField : FieldDefinition, targetField : FieldDefinition, allowedTypes : (typeof NodeType)[], allowedParentTypes : (typeof NodeType)[])
+    }
+    class DistributeProportionalOnChildrenStep extends NetworkStep {
+        - sourceField : FieldDefinition
+        - childrenTargetField : FieldDefinition
+        - nodeTypes : (typeof NodeType)[]
+        - childTypes : (typeof NodeType)[]
+        --
+        + DistributeProportionalOnChildrenStep(sourceField : FieldDefinition, childrenTargetField : FieldDefinition, nodeTypes : (typeof NodeType)[], childTypes : (typeof NodeType)[])
+    }
+    class ZeroSubTreeStep extends NetworkStep {
+        - targetField : FieldDefinition
+        - types : (typeof NodeType)[]
+        --
+        + ZeroSubTreeStep(targetField : FieldDefinition, types : (typeof NodeType)[])
+    }
+    class EvaluateRulesStep extends NetworkStep {}
+    class EvaluateParentRulesStep extends NetworkStep {}
+    class SetNewFieldValueStep extends NetworkStep {}
+    class ReapeatNetworkForChildrenStep extends NetworkStep {
+        - childrenTargetField : FieldDefinition
+        --
+        + ReapeatNetworkForChildrenStep(childrenTargetField : FieldDefinition)
+    }
 }
 
 ' Node-Types
 package "Node-Types" {
-class NodeType {
-    + typeId : string {readOnly}
-    + label : string {readOnly}
-    {static} # defaultFields : FieldDefinition[] {readOnly}
-    + fields : FieldDefinition[]
-    {static} # defaultRules : Rule[] {readOnly}
-    + rules : Rule[] {readOnly}
-    --
-    + NodeType(typeId : string, label : string, fields : FieldDefinition[], labels : {id, label}[], rules : Rule[])
-    # getDefaultFields() : FieldDefinition[]
-    # getDefaultRules() : Rule[]
-    + addField(field : FieldDefinition) : void
-    + removeField(id : string) : void
-    {static} + get allowedChildTypes() : (typeof NodeType)[]
-    + canAddChild(nodeType : NodeType) : boolean
-    + evaluateRules(networkState : StepDependencyNetworkState, field : FieldDefinition) : void
-    + setFieldLabels(labels : {id, label}[]) : void
-    + clone() : this
-}
-class FieldDefinition {
-    + id : string {readOnly}
-    + value : number
-    + label : string
-    --
-    + FieldDefinition(id : string, value : number, label? : string)
-    + setValue(value : number) : void
-    + setLabel(label : string) : void
-}
-class Rule {
-    + id : string {readOnly}
-    + expression : string {readOnly}
-    + fieldId : string {readOnly}
-    + networkState : StepDependencyNetworkState {readOnly}
-    + triggerFieldId : string {readOnly}
-    --
-    + Rule(id : string, expression : string, fieldId : string, networkState : StepDependencyNetworkState, triggerFieldId : string = "")
-    + evaluate(networkState : StepDependencyNetworkState, node : NodeType, changedField : FieldDefinition) : void
-    + evaluateExpression(expression : string, fields : FieldDefinition[]) : number
-}
+    class NodeType {
+        + typeId : string {readOnly}
+        + label : string {readOnly}
+        {static} # defaultFields : FieldDefinition[] {readOnly}
+        + fields : FieldDefinition[]
+        {static} # defaultRules : Rule[] {readOnly}
+        + rules : Rule[] {readOnly}
+        --
+        + NodeType(typeId : string, label : string, fields : FieldDefinition[], labels : {id, label}[], rules : Rule[])
+        # getDefaultFields() : FieldDefinition[]
+        # getDefaultRules() : Rule[]
+        + addField(field : FieldDefinition) : void
+        + removeField(id : string) : void
+        {static} + get allowedChildTypes() : (typeof NodeType)[]
+        + canAddChild(nodeType : NodeType) : boolean
+        + evaluateRules(networkState : StepDependencyNetworkState, field : FieldDefinition) : void
+        + setFieldLabels(labels : {id, label}[]) : void
+        + clone() : this
+    }
+    class FieldDefinition {
+        + id : string {readOnly}
+        + value : number
+        + label : string
+        --
+        + FieldDefinition(id : string, value : number, label? : string)
+        + setValue(value : number) : void
+        + setLabel(label : string) : void
+    }
+    class Rule {
+        + id : string {readOnly}
+        + expression : string {readOnly}
+        + fieldId : string {readOnly}
+        + networkState : StepDependencyNetworkState {readOnly}
+        + triggerFieldId : string {readOnly}
+        --
+        + Rule(id : string, expression : string, fieldId : string, networkState : StepDependencyNetworkState, triggerFieldId : string = "")
+        + evaluate(networkState : StepDependencyNetworkState, node : NodeType, changedField : FieldDefinition) : void
+        + evaluateExpression(expression : string, fields : FieldDefinition[]) : number
+    }
 }
 
 ' Beziehungen

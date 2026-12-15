@@ -1,0 +1,34 @@
+@startuml BuilderActivityDiagram
+title Sequence for using the builder-fluent-API
+
+partition "2. NodeType-Classes" {
+}
+
+partition "3. Step-Instances" {
+  repeat
+    :new StepInstanceBuilder()
+    .type(StepType.X)
+    ...Setters for the StepType
+    .build();
+    note left
+      predefinied Steps: need field-ids and
+      NodeType-Classes (ex. attachChildrenTotal)
+    end note
+  repeat while (more Steps) is (yes) not (no)
+}
+
+partition "4. Dependency-Networks" {
+  repeat
+    :new StepDependencyNetworkBuilder();
+    repeat
+      :.addNodeTypeSteps([NodeType-Classesn], [Steps]);
+    repeat while (more Step sequences for other NodeTypes) is (yes) not (no)
+    :.networkState(networkState)
+    .build();
+  repeat while (more Dependency-Networks) is (yes) not (no)
+}
+
+partition "5. Doc-States (State-Machine)" {
+}
+
+@enduml

@@ -1,0 +1,40 @@
+@startuml BuilderActivityDiagram
+title Sequence for using the builder-fluent-API
+
+partition "4. Dependency-Networks" {
+}
+
+partition "5. Doc-States (State-Machine)" {
+  :new DocStateBuilder();
+  repeat
+    :.id(stateId);
+    repeat
+      :.network(startAt, network);
+      note right
+        add-order = execution-order
+        startAt: "root" | "changedNode"
+        needs: Dependency-Networks (4)
+      end note
+    repeat while (more Networks) is (yes) not (no)
+    repeat
+      :.transition()
+      .to(targetStateId)
+      .when(condition)
+      .build();
+      note right
+        targetStateId needs to be unique
+        condition is TypeScript-Function
+        (node, field, value) => boolean
+      end note
+    repeat while (more Transitions) is (yes) not (no)
+    :.build();
+  repeat while (more DocStates) is (yes) not (no)
+  :.build();
+  note right
+    -> Map (stateId -> DocState)
+  end note
+}
+
+partition "6. Doc" {
+}
+@enduml

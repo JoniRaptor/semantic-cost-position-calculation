@@ -1,10 +1,13 @@
 @startuml simple-stateMachine-example
+top to bottom direction
+skinparam linetype ortho
+
 object "doc : Doc" as doc {
   currentState = forward
 }
 
 ' State-Machine
-package "State-Machine" {
+package "State-Machine" as S {
   object "forward : DocState" as forward
   object "backward : DocState" as backward
 
@@ -19,11 +22,11 @@ package "State-Machine" {
 doc --> forward : currentState
 forward --> t1
 t1 --> backward : targetState
-backward --> t2
+backward -[norank]-> t2
 t2 --> forward : targetState
 
 ' Dependency-Networks
-package "Dependency-Networks" {
+package "Dependency-Networks" as D{
   object "forwardNetworkSetValue : StepDependencyNetwork" as fwSet {
     TotalCostNode:
     1. setValue
@@ -32,7 +35,7 @@ package "Dependency-Networks" {
   object "forwardNetwork : StepDependencyNetwork" as fwNet {
     TotalCostNode:
     1. repeatNetworkForChildren (total)
-    2. attachChildrenTotal (children.total → childrenTotal)
+    2. attachChildrenTotal (children.total -> childrenTotal)
     3. evaluateRules
   }
 
@@ -40,7 +43,7 @@ package "Dependency-Networks" {
     TotalCostNode:
     1. setValue
     2. evaluateRules
-    3. distributeTotalOnChildrenBackwards (total → children.total)
+    3. distributeTotalOnChildrenBackwards (total -> children.total)
     4. repeatNetworkForChildren (total)
   }
 
@@ -48,19 +51,19 @@ package "Dependency-Networks" {
   object "backwardNetworkState" as bwNs
 }
 
-forward --> fwSet : 1. startAt: changedNode
+forward -[norank]-> fwSet : 1. startAt: changedNode
 forward --> fwNet : 2. startAt: root
 backward --> bwNet : 1. startAt: changedNode
 backward --> fwNet : 2. startAt: root
 
 fwSet --> fwNs
 fwNet --> fwNs
-bwNet --> bwNs
+bwNet -[norank]-> bwNs
 
 ' Node-Type & Rules
-package "Node-Type & Rules" {
+package "Node-Type & Rules" as N{
   object "title : TotalCostNode" as title {
-    fields = total, childrenTotal
+    fields = [total, childrenTotal]
     allowedChildTypes = [TotalCostNode]
   }
 
@@ -80,7 +83,7 @@ fwR --> fwNs
 bwR --> bwNs
 
 ' Node-Tree (Beispieldaten)
-package "Node-Tree (Beispiel)" {
+package "Node-Tree (Beispiel)" as NB{
   object "Projekt : DocNode" as p {
     total = 1000
     childrenTotal = 1000
@@ -98,5 +101,4 @@ package "Node-Tree (Beispiel)" {
 doc --> p : root
 p --> a : children
 p --> b : children
-
 @enduml
