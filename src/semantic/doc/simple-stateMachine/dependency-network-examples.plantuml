@@ -14,7 +14,6 @@ package "Dependency-Networks" as D{
     networkState = forwardNetworkState
     nodeTypeSteps = {[TotalCostNode]:
       1. repeatNetworkForChildren
-      ReapeatNetworkForChildrenStep
       2. attachChildrenTotal
       3. evaluateRules}
   }
@@ -52,29 +51,29 @@ package "Dependency-Networks" as D{
   object "evaluateRules : EvaluateRulesStep" as evaluateRules
 }
 
-fwSet --> fwNs
-fwNet --> fwNs
-bwNet --> bwNs
+fwSet --> fwNs : networkState
+fwNet --> fwNs : networkState
+bwNet -[norank]-> bwNs : networkState
 
 fwSet -[hidden]right-> fwNet
 fwSet -[hidden]-> bwNet
 fwNet -[hidden]-> bwNet
 
 bwNet -[hidden]-> distributeTotalOnChildrenBackwards
-distributeTotalOnChildrenBackwards -[hidden]-> repeatNetworkForChildren
-distributeTotalOnChildrenBackwards -[hidden]-> setValue
-setValue -[hidden]-> evaluateRules
-setValue -[hidden]-> attachChildrenTotal
+fwNs -[hidden]-> attachChildrenTotal
+attachChildrenTotal -[hidden]-> repeatNetworkForChildren
+repeatNetworkForChildren -[hidden]-> evaluateRules
+distributeTotalOnChildrenBackwards -[hidden]-> attachChildrenTotal
 
-' fwSet -[norank]-> setValue : 1
+fwSet --> setValue : 1
 
-' fwNet -[norank]-> repeatNetworkForChildren : 1
-' fwNet -[norank]-> attachChildrenTotal : 2
-' fwNet -[norank]-> evaluateRules : 3
+fwNet -[norank]-> repeatNetworkForChildren : 1
+fwNet --> attachChildrenTotal : 2
+fwNet --> evaluateRules : 3
 
-' bwNet -[norank]-> setValue : 1
-' bwNet -[norank]-> evaluateRules : 2
-' bwNet -[norank]-> distributeTotalOnChildrenBackwards : 3
-' bwNet -[norank]-> repeatNetworkForChildren : 4
+bwNet -[norank]-> setValue : 1
+bwNet --> evaluateRules : 2
+bwNet -[norank]-> distributeTotalOnChildrenBackwards : 3
+bwNet --> repeatNetworkForChildren : 4
 
 @enduml

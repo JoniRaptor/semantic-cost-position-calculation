@@ -166,6 +166,18 @@ type StepTypes = (typeof StepType)[keyof typeof StepType];
 
 /**
  * Builder to create a Step of a Dependency-Network
+ * Steps that can be created are in the StepType attribute:
+ * - CustomStep: define your own step-function
+ * - AggregateChildrenField: aggregate field of children to current Node
+ * - AggregateChildrenFieldToParent: aggregate field of children of parent of current Node to parent of current Node
+ * - AttachField: attach field of current Node to field of current Node
+ * - AttachParentField: attach field of parent of current Node to field of current Node
+ * - DistributeProportionalOnChildren: distribute field of current Node proportionaly on field of children
+ * - ZeroSubTree: zero field of current Nod and children of current Node
+ * - EvaluateRules: evaluate rules in NodeType of current Node
+ * - EvaluateParentRules: evaluate rules in NodeType of parent of current Node
+ * - SetNewFieldValue: set field of current Node to the changed value
+ * - ReapeatNetworkForChildren: repeat current Dependency-Network for children of current Node
  */
 export class StepInstanceBuilder {
   /**
@@ -193,7 +205,7 @@ export class StepInstanceBuilder {
    */
   type(stepType: typeof AttachParentFieldStep): AttachParentFieldStepBuilder;
   /**
-   * Create a predefined Step for distributing field of current Node to field of children
+   * Create a predefined Step for distributing field of current Node proportionaly on field of children
    * @param stepType DistributeProportionalOnChildrenStep
    */
   type(
@@ -205,12 +217,12 @@ export class StepInstanceBuilder {
    */
   type(stepType: typeof ZeroSubTreeStep): ZeroSubTreeStepBuilder;
   /**
-   * Create a predefined Step for evaluating rules of current Node
+   * Create a predefined Step for evaluating rules in NodeType of current Node
    * @param stepType EvaluateRulesStep
    */
   type(stepType: typeof EvaluateRulesStep): EvaluateRulesStepBuilder;
   /**
-   * Create a predefined Step for evaluating rules of parent of current Node
+   * Create a predefined Step for evaluating rules in NodeType of parent of current Node
    * @param stepType EvaluateParentRulesStep
    */
   type(
@@ -222,7 +234,7 @@ export class StepInstanceBuilder {
    */
   type(stepType: typeof SetNewFieldValueStep): SetNewFieldValueStepBuilder;
   /**
-   * Create a predefined Step for running current Dependency-Network for children of current Node
+   * Create a predefined Step for repeating current Dependency-Network for children of current Node
    * @param stepType ReapeatNetworkForChildrenStep
    */
   type(
@@ -276,6 +288,11 @@ class NetworkStepBuiler {
   /**
    * Set a TypeScript-method as a custom Step
    * @param execute the method of the signature (required): (doc: Doc, node: DocNode, field: FieldDefinition, value: number, network?: StepDependencyNetwork)
+   * - doc: the instantiated model
+   * - node: the current node in the tree (note: a lot additional attributes unde the type attribute) -> changes when going through the tree with the step ReapeatNetworkForChildrenStep
+   * - field: the field for which the value is supposed to be changed -> changed either by the user or other steps like ReapeatNetworkForChildrenStep
+   * - value: the value the field is supposed to be changed to
+   * - network: the StepDependencyNetwork, which steps are currently being executed
    */
   setTypeScriptStep(
     execute: (

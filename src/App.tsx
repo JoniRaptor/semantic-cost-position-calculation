@@ -83,7 +83,6 @@ export default function App() {
   useEffect(() => {
     if (!editorRef.current) return;
 
-    // const document = exampleDocument as unknown as CostDocument;
     doc.currentState.executeNetworks(doc, doc.root, doc.root.type.fields[0], doc.root.type.fields[0].value);
     const startRoot = doc.convertDocNodeToCostNode(doc.root);
     const startDocument = { root: startRoot };

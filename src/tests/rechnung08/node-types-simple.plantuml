@@ -6,22 +6,28 @@ skinparam linetype ortho
 ' Node-Type & Rules
 package "Node-Type & Rules" as N{
 
+  object "TotalCostNode" as tcost {
+    fields = total, childrenTotal
+    allowedChildTypes = [UnitCostNode, LaborUnitCost]
+    defaultRules = [total-forward, total-backward]
+  }
+
   object "Nettosum" as nett {
     fields = total, childrenTotal, Mwst19
-    allowedChildTypes = [TotalCostNodeMwst19, UnitCostNodeMwst19]
+    allowedChildTypes = [TotalCostNode, UnitCostNode]
     defaultRules = [total-forward, Mwst19-forward, total-backward]
   }
 
   object "Bruttosum" as brutt {
     fields = total, childrenTotal, brutto
-    allowedChildTypes = [UnitCostNodeMwst19, LaborUnitCostMwst19]
+    allowedChildTypes = [Nettosum]
     defaultRules = [total-forward, brutto-forward, 
     total-backward-onChangeOfBrutto, brutto-backward]
   }
 
-  object "UnitCostNodeMwst19" as ucost {
+  object "UnitCostNode" as ucost {
     fields = total, childrenTotal, count, unitCost, oldTotal
-    allowedChildTypes = [UnitCostNodeMwst19, LaborUnitCostMwst19]
+    allowedChildTypes = [UnitCostNode]
     defaultRules = [unitCost-forward, units-total-forward, 
     units-total-backward, unitCost-backward]
   }
@@ -30,14 +36,12 @@ package "Node-Type & Rules" as N{
   object "unitCost-forward : Rule" as ucfwR {
     targetField = "unitCost"
     calculation = "childrenTotal > 0 ? childrenTotal : unitCost"
-    triggerField = ""
     networkState = forwardNetworkState
   }
 
   object "units-total-forward : Rule" as utfwR {
     targetField = "total"
     calculation = "childrenTotal > 0 ? childrenTotal * count : count * unitCost"
-    triggerField = ""
     networkState = forwardNetworkState
   }
 
@@ -58,7 +62,6 @@ package "Node-Type & Rules" as N{
   object "brutto-forward : Rule" as bfwR {
     targetField = "brutto"
     calculation = "total * 1.19"
-    triggerField = ""
     networkState = forwardNetworkState
   }
 
@@ -72,31 +75,30 @@ package "Node-Type & Rules" as N{
   object "brutto-backward : Rule" as bbwR {
     targetField = "brutto"
     calculation = "brutto"
-    triggerField = ""
     networkState = backwardNetworkState
   }
 
   object "Mwst19-forward : Rule" as MwsR {
     targetField = "Mwst19"
     calculation = "total * 0.19"
-    triggerField = ""
     networkState = forwardNetworkState
   }
 
   object "total-forward : Rule" as fwR {
     targetField = "total"
     calculation = "childrenTotal > 0 ? childrenTotal : total"
-    triggerField = ""
     networkState = forwardNetworkState
   }
 
   object "total-backward : Rule" as bwR {
     targetField = "total"
     calculation = "total"
-    triggerField = ""
     networkState = backwardNetworkState
   }
 }
+
+tcost --> fwR : rule
+tcost --> bwR :rule
 
 nett --> fwR : rule
 nett --> MwsR : rule
@@ -111,5 +113,19 @@ ucost --> ucfwR : rule
 ucost --> utfwR : rule
 ucost --> utbwR : rule
 ucost --> ucbwR : rule
+
+fwR -[hidden]-> nett
+
+ucfwR -[hidden]-> utfwR
+utfwR -[hidden]-> utbwR
+utbwR -[hidden]-> ucbwR
+
+bfwR -[hidden]-> tbbwR
+tbbwR -[hidden]-> bbwR
+
+fwR -[hidden]-> bwR
+bwR -[hidden]-> MwsR
+
+bbwR -[hidden]-> ucost
 
 @enduml

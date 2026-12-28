@@ -8,6 +8,9 @@ partition "5. Doc-States (State-Machine)" {
   :new DocStateBuilder();
   repeat
     :.id(stateId);
+    note right
+      .id creates DocStateBuilderConfigurer
+    end note
     repeat
       :.network(startAt, network);
       note right
@@ -22,6 +25,7 @@ partition "5. Doc-States (State-Machine)" {
       .when(condition)
       .build();
       note right
+        .transition creates DocStateTransitionBuilder
         targetStateId needs to be unique
         condition is TypeScript-Function
         (node, field, value) => boolean

@@ -94,7 +94,6 @@ class Bruttosum extends TotalCostNode {
   protected static override readonly defaultFields: FieldDefinition[] = [
     ...super.defaultFields,
     new Builder.FieldDefinitionBuilder().id("brutto").build(),
-    new Builder.FieldDefinitionBuilder().id("oldTotal").build(),
     new Builder.FieldDefinitionBuilder().id("oldBrutto").build(),
   ];
 

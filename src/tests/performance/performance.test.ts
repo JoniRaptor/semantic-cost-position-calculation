@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import * as Builder from "../../semantic/builder";
 import {
   CostNodeView,
@@ -9,6 +9,7 @@ import {
   Rule,
 } from "../../semantic/stateMachine";
 import testDoc from "./performance.json";
+import {addPerformanceMeasurment, appendRecordToCSV, resetPerformanceMeasurments} from "./csv-performance-test-helper"
 
 const MILLIS = 100;
 
@@ -363,6 +364,9 @@ function getFieldValue(doc: Doc, nodeId: string, fieldId: string) {
 const startingJSONDoc: CostNodeView = testDoc.root;
 
 describe("Test if calculations take less then 0.1 seconds", () => {
+  beforeAll(() => {
+    resetPerformanceMeasurments();
+  });
   it("Test if TestDoc is created correctly", () => {
     const doc = buildDoc(startingJSONDoc);
     expect(doc.currentState).toBe(forwardState);
@@ -387,7 +391,9 @@ describe("Test if calculations take less then 0.1 seconds", () => {
     const oldUnitCost = node.type.fields.find((f) => f.id === "unitCost")!.value;
     doc.updateTreeForFieldChange(doc, node.id, field, 2);
 
-    expect(Date.now() - start).toBeLessThanOrEqual(MILLIS);
+    const time = Date.now() - start
+    addPerformanceMeasurment("forward", time);
+    expect(time).toBeLessThanOrEqual(MILLIS);
 
     expect(parseFloat(getFieldValue(doc, "root", "total").toFixed(2))).toBe(512 + oldUnitCost);
     expect(parseFloat(getFieldValue(doc, "root", "brutto").toFixed(2))).toBe(parseFloat((609.28 + oldUnitCost * 1.19).toFixed(2)));
@@ -408,7 +414,9 @@ describe("Test if calculations take less then 0.1 seconds", () => {
     const oldUnitCost = node.type.fields.find((f) => f.id === "unitCost")!.value;
     doc.updateTreeForFieldChange(doc, node.id, field, 256);
 
-    expect(Date.now() - start).toBeLessThanOrEqual(MILLIS);
+    const time = Date.now() - start
+    addPerformanceMeasurment("backward_total", time);
+    expect(time).toBeLessThanOrEqual(MILLIS);
 
     expect(parseFloat(getFieldValue(doc, "root", "total").toFixed(2))).toBe(512 + oldUnitCost);
     expect(parseFloat(getFieldValue(doc, "root", "brutto").toFixed(2))).toBe(parseFloat((609.28 + oldUnitCost * 1.19).toFixed(2)));
@@ -429,7 +437,9 @@ describe("Test if calculations take less then 0.1 seconds", () => {
     const oldUnitCost = node.type.fields.find((f) => f.id === "unitCost")!.value;
     doc.updateTreeForFieldChange(doc, node.id, field, 256);
 
-    expect(Date.now() - start).toBeLessThanOrEqual(MILLIS);
+    const time = Date.now() - start
+    addPerformanceMeasurment("backward_unitCost", time);
+    expect(time).toBeLessThanOrEqual(MILLIS);
 
     expect(parseFloat(getFieldValue(doc, "root", "total").toFixed(2))).toBe(512 + oldUnitCost);
     expect(parseFloat(getFieldValue(doc, "root", "brutto").toFixed(2))).toBe(parseFloat((609.28 + oldUnitCost * 1.19).toFixed(2)));
@@ -450,7 +460,9 @@ describe("Test if calculations take less then 0.1 seconds", () => {
     const field = node.type.fields.find((f) => f.id === "total")!;
     doc.updateTreeForFieldChange(doc, node.id, field, 1024);
 
-    expect(Date.now() - start).toBeLessThanOrEqual(MILLIS);
+    const time = Date.now() - start
+    addPerformanceMeasurment("backward_netto", time);
+    expect(time).toBeLessThanOrEqual(MILLIS);
 
     expect(parseFloat(getFieldValue(doc, "root", "total").toFixed(2))).toBe(parseFloat((getFieldValue(unchangedDoc, "root", "total") * 2).toFixed(2)));
     expect(parseFloat(getFieldValue(doc, "root", "brutto").toFixed(2))).toBe(parseFloat((getFieldValue(unchangedDoc, "root", "brutto") * 2).toFixed(2)));
@@ -477,7 +489,9 @@ describe("Test if calculations take less then 0.1 seconds", () => {
     const field = node.type.fields.find((f) => f.id === "brutto")!;
     doc.updateTreeForFieldChange(doc, node.id, field, 1218.56);
 
-    expect(Date.now() - start).toBeLessThanOrEqual(MILLIS);
+    const time = Date.now() - start
+    addPerformanceMeasurment("backward_brutto", time);
+    expect(time).toBeLessThanOrEqual(MILLIS);
     
     expect(parseFloat(getFieldValue(doc, "root", "total").toFixed(2))).toBe(parseFloat((getFieldValue(unchangedDoc, "root", "total") * 2).toFixed(2)));
     expect(parseFloat(getFieldValue(doc, "root", "brutto").toFixed(2))).toBe(parseFloat((getFieldValue(unchangedDoc, "root", "brutto") * 2).toFixed(2)));
@@ -489,4 +503,8 @@ describe("Test if calculations take less then 0.1 seconds", () => {
     
     expect(parseFloat(getFieldValue(doc, "p1-2", "total").toFixed(2))).toBe(parseFloat((getFieldValue(unchangedDoc, "p1-2", "total") * 2).toFixed(2)));
   });
+  afterAll(() => {
+    appendRecordToCSV();
+    resetPerformanceMeasurments();
+  })
 });

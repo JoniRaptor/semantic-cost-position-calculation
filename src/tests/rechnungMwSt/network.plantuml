@@ -1,0 +1,72 @@
+@startuml simple-network-diagram
+top to bottom direction
+skinparam linetype ortho
+
+' State-Machine
+package "State-Machine" as S {
+  object "forward : DocState" as forward
+  object "backward : DocState" as backward
+
+  object "forward-backward-transition : Transition" as t1 {
+    field ist Ziel einer backward-Rule
+  }
+  object "backward-forward-transition : Transition" as t2 {
+    field ist kein Ziel einer Rule oder kein Ziel einer backward-Rule
+  }
+}
+
+forward --> t1
+t1 --> backward : targetState
+backward -[norank]-> t2
+t2 --> forward : targetState
+
+' Dependency-Networks
+package "Dependency-Networks" as D{
+  object "forwardNetworkSetValue : StepDependencyNetwork" as fwSet {
+    Nettosum, Bruttosum, TotalCostNode, UnitCostNodeMwst19, UnitCostNodeMwst7:
+    1. setValue
+  }
+
+  object "forwardNetwork : StepDependencyNetwork" as fwNet {
+    Nettosum, Bruttosum, TotalCostNode, UnitCostNodeMwst19, UnitCostNodeMwst7:
+    1. repeatNetworkForChildren (total)
+    2. attachChildrenTotal (children.total -> childrenTotal)
+    3. attachMwst19ChildrenTotal (children.Mwst19ChildrenTotal -> Mwst19ChildrenTotal)
+    4. attachMwst7ChildrenTotal (children.Mwst7ChildrenTotal -> Mwst7ChildrenTotal)
+    5. evaluateRules
+    6. attachOldTotal (total -> oldTotal)
+    7. attachOldBrutto (brutto -> oldBrutto)
+  }
+
+  object "backwardNetwork : StepDependencyNetwork" as bwNet {
+    Nettosum, Bruttosum, TotalCostNode:
+    1. setValue
+    2. evaluateRules
+    3. distributeTotalOnChildrenBackwards (total -> children.total)
+    4. repeatNetworkForChildren (total)
+    5. attachOldTotal (total -> oldTotal)
+    6. attachOldBrutto (brutto -> oldBrutto)
+    
+    UnitCostNodeMwst19, UnitCostNodeMwst7:
+    1. setValue
+    2. evaluateRules
+    3. distributeTotalOnChildrenBackwards (total -> children.total)
+    4. repeatNetworkForChildren (total)
+    5. attachOldTotal (total -> oldTotal)
+  }
+
+  object "forwardNetworkState" as fwNs
+  object "backwardNetworkState" as bwNs
+}
+
+forward -[norank]-> fwSet : 1. startAt: changedNode
+forward --> fwNet : 2. startAt: root
+backward --> bwNet : 1. startAt: changedNode
+backward --> fwNet : 2. startAt: root
+
+fwSet -[hidden]-> fwNet
+fwSet -[norank]-> fwNs
+fwNet --> fwNs
+bwNet --> bwNs
+
+@enduml

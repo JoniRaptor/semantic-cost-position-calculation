@@ -1,24 +1,31 @@
-# Semantic Cost Editor Demo
+# Prototype of an internal Domain-Specific-Language for the behaviour of Invoices
 
-Kleiner Prototyp mit React + ProseMirror + ausgelagerter Berechnungslogik.
+Small prototype with React + ProseMirror that uses the DSL result.
 
-## Start
+## Start standard example model
 
 ```bash
 npm install
 npm run dev
 ```
 
-## Verhalten
+- Standard example is the model from `src/semantic/doc/basic-example/stateMachine-implementationExample.ts` with the invoice in `src/exampleJSON/exampleDocument.json`
 
-- Jeder Kostenknoten ist eine Position mit Feldern und Kindern.
-- `total` ist editierbar und triggert Rückwärtsrechnung, falls eine Umkehrregel definiert ist.
-- Fixfelder bleiben in der Rückwärtsrechnung unverändert.
-- Das Dokument besitzt eine Oberposition (`invoice`), darunter können weitere Positionen und Unterpositionen liegen. Das ist also die Wurzel des Dokuments.
+### Other example models
 
-## Enthalten
+- There are other examples you can try by changing the sources of `exampleDocument` and `exampleDoc` in `src/App.tsx`
+  - `exampleDocument` from `src/tests/rechnung08/Rechnung8Document.json` and `exampleDoc` from `src/tests/rechnung08/rechnung08.ts`
+  - `exampleDocument` from `src/tests/rechnung07/Rechnung7Document.json` and `exampleDoc` from `src/tests/rechnung07/rechnung07.ts`
+  - `exampleDocument` from `src/tests/rechnungMwSt/RechnungMwstDocument.json` and `exampleDoc` from `src/tests/rechnungMwSt/rechnungMwst.ts`
 
-- `src/semantic/engine.ts` — fachliche Logik, Regeln, Vorwärts- und Rückwärtsrechnung
-- `src/pm/schema.ts` — ProseMirror-Schema
-- `src/pm/costNodeView.ts` — NodeView für Kostenpositionen
-- `src/App.tsx` — React-Integration
+## Contains
+
+- `src/semantic/stateMachine.ts` - contains the logic for building the Semantic-Model
+- `src/semantic/builder.ts` - contains the logik (Expression-Builder and Fluent-API) for the internal DSL -> Abstracts the building process of the Semantic-Model
+- `src/pm/schema.ts` - ProseMirror-Scheme
+- `src/pm/costNodeView.ts` - NodeView for Visualizing each Cost-Item of the Invoice
+- `src/App.tsx` - React-Integration
+
+- `src/semantic/doc/simple-stateMachine` - contains DSL example implementation and documentation for very simple invoice
+- `src/semantic/doc/basic-example` - contains DSL example implementation for a more complicated invoice with discounts and one-off items
+- `src/tests` - contains unit-test for the DSL implementation of different Invoices and a performance-test

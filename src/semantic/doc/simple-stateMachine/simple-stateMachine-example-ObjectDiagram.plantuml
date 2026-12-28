@@ -19,10 +19,12 @@ package "State-Machine" as S {
   }
 }
 
+S -[hidden]left-> doc
+
 doc --> forward : currentState
 forward --> t1
 t1 --> backward : targetState
-backward -[norank]-> t2
+backward -up-> t2
 t2 --> forward : targetState
 
 ' Dependency-Networks
@@ -52,13 +54,19 @@ package "Dependency-Networks" as D{
 }
 
 forward -[norank]-> fwSet : 1. startAt: changedNode
-forward --> fwNet : 2. startAt: root
+forward -[norank,hidden]-> fwSet : 1. startAt: changedNode
+forward -[norank,hidden]-> fwSet : 1. startAt: changedNode
+forward -[norank]-> fwNet : 2. startAt: root
+forward -[norank,hidden]-> fwNet : 2. startAt: root
 backward --> bwNet : 1. startAt: changedNode
+' backward -[norank,hidden]-> bwNet : 1. startAt: changedNode
 backward --> fwNet : 2. startAt: root
 
-fwSet --> fwNs
-fwNet --> fwNs
-bwNet -[norank]-> bwNs
+fwNs -[hidden]-> fwSet
+fwSet -[norank]-> fwNs : networkState
+fwNet -[norank]-> fwNs : networkState
+bwNet -[norank]-> bwNs : networkState
+fwNet -[hidden]-> bwNet
 
 ' Node-Type & Rules
 package "Node-Type & Rules" as N{
@@ -78,9 +86,9 @@ package "Node-Type & Rules" as N{
 
 doc --> title : nodeTypes["title"]
 title --> fwR
-title --> bwR
-fwR --> fwNs
-bwR --> bwNs
+title -[norank]-> bwR
+fwR --> fwNs : networkState
+bwR --> bwNs : networkState
 
 ' Node-Tree (Beispieldaten)
 package "Node-Tree (Beispiel)" as NB{
@@ -98,7 +106,7 @@ package "Node-Tree (Beispiel)" as NB{
   }
 }
 
-doc --> p : root
+doc -right-> p : root
 p --> a : children
 p --> b : children
 @enduml

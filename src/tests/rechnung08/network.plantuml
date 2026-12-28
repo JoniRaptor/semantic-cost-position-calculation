@@ -8,10 +8,11 @@ package "State-Machine" as S {
   object "backward : DocState" as backward
 
   object "forward-backward-transition : Transition" as t1 {
-    field ist Ziel einer backward-Rule
+    Field ist targetField einer backward-Rule der Node
   }
   object "backward-forward-transition : Transition" as t2 {
-    field ist kein Ziel einer Rule oder kein Ziel einer backward-Rule
+    für das Field hat die Node keine Rule, oder 
+    das Field ist kein targetField einer backward-Rule der Node
   }
 }
 
@@ -23,12 +24,12 @@ t2 --> forward : targetState
 ' Dependency-Networks
 package "Dependency-Networks" as D{
   object "forwardNetworkSetValue : StepDependencyNetwork" as fwSet {
-    Nettosum, Bruttosum, UnitCostNode:
+    Nettosum, Bruttosum, UnitCostNode, TotalCostNode:
     1. setValue
   }
 
   object "forwardNetwork : StepDependencyNetwork" as fwNet {
-    Nettosum, Bruttosum, UnitCostNode:
+    Nettosum, Bruttosum, UnitCostNode, TotalCostNode:
     1. repeatNetworkForChildren (total)
     2. attachChildrenTotal (children.total -> childrenTotal)
     3. evaluateRules
@@ -36,7 +37,7 @@ package "Dependency-Networks" as D{
   }
 
   object "backwardNetwork : StepDependencyNetwork" as bwNet {
-    Nettosum, Bruttosum:
+    Nettosum, Bruttosum, TotalCostNode:
     1. setValue
     2. evaluateRules
     3. distributeTotalOnChildrenBackwards (total -> children.total)
